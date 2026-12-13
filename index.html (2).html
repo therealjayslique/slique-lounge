@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slique Lounge | Live Music Reviews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            browns: {
+              bg: '#160D08',
+              card: '#22150E',
+              elevated: '#2D1C13',
+              border: '#3D271B',
+              orange: '#FF3C00',
+              orangeHover: '#E03500',
+              bronze: '#C89B7B',
+              muted: '#9C7E6A',
+              white: '#F8F9FA'
+            }
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      background-color: #160D08;
+      color: #F8F9FA;
+      font-family: 'Inter', sans-serif;
+      touch-action: manipulation;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    button, a, label, select {
+      cursor: pointer;
+    }
+    .glow-orange {
+      box-shadow: 0 0 28px rgba(255, 60, 0, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-browns-orange selection:text-white">
+
+  <header class="sticky top-0 z-50 relative bg-browns-bg/95 backdrop-blur border-b border-browns-border">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <button type="button" onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <span class="w-9 h-9 rounded-lg bg-browns-orange flex items-center justify-center font-display font-bold text-white text-lg shadow">SL</span>
+        <div>
+          <span class="font-display font-bold text-lg tracking-tight text-browns-white block leading-none">SLIQUE LOUNGE</span>
+          <span class="text-[11px] uppercase tracking-widest text-browns-bronze">Cleveland • Live Reviews</span>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 text-sm font-medium">
+        <button type="button" data-nav="home" onclick="navigate('home')" class="nav-btn px-3 py-1.5 rounded-lg transition">Home</button>
+        <button type="button" data-nav="submit" onclick="navigate('submit')" class="nav-btn px-3 py-1.5 rounded-lg transition">Submit</button>
+        <button type="button" data-nav="queue" onclick="navigate('queue')" class="nav-btn px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+          <span>Live Queue</span>
+          <span id="nav-queue-count" class="text-xs bg-browns-elevated text-browns-bronze px-1.5 py-0.5 rounded-md border border-browns-border">0</span>
+        </button>
+        <button type="button" data-nav="review" onclick="navigate('review')" class="nav-btn px-3 py-1.5 rounded-lg transition">My Review</button>
+        <button type="button" data-nav="admin" onclick="navigate('admin')" class="nav-btn px-2.5 py-1.5 rounded-lg text-browns-muted hover:text-browns-white transition">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- HOME + 5 TIERS -->
+    <section id="page-home" class="page-section space-y-12">
+      <div class="bg-browns-card border border-browns-border rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-browns-orange/15 rounded-full blur-3xl pointer-events-none select-none"></div>
+
+        <div class="relative z-10 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-browns-elevated border border-browns-border text-xs font-semibold mb-5">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="status-text" class="text-browns-bronze uppercase tracking-wider">Submissions Open</span>
+        </div>
+
+        <h1 class="relative z-10 text-3xl sm:text-5xl font-bold tracking-tight text-browns-white max-w-2xl leading-tight">
+          Real-time music reviews &amp; producer feedback from <span class="text-browns-orange">JAYSLIQUE.</span>
+        </h1>
+        <p class="relative z-10 mt-4 text-browns-bronze text-base sm:text-lg max-w-2xl leading-relaxed">
+          Upload an MP3 or WAV (up to 50 MB) or drop a streaming link. Join the free queue or choose a paid tier ($5, $10, $15, or $20) to move higher in line.
+        </p>
+
+        <div class="relative z-10 mt-7 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="chooseTier('free')" class="px-6 py-3.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white font-semibold transition glow-orange">
+            Submit Your Song
+          </button>
+          <button type="button" onclick="navigate('queue')" class="px-6 py-3.5 rounded-xl bg-browns-elevated hover:bg-browns-border text-browns-white border border-browns-border font-semibold transition">
+            Watch Live Queue
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold">Choose Your Review Tier</h2>
+          <p class="text-sm text-browns-bronze">Higher tiers sort ahead of lower tiers automatically in the live queue ($20 → $15 → $10 → $5 → Free).</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-browns-card border border-browns-border rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-browns-bronze">Standard</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-browns-elevated border border-browns-border text-browns-white text-xs font-bold">FREE</span>
+              </div>
+              <h3 class="text-lg font-bold mt-2.5">Free Queue</h3>
+              <p class="text-browns-bronze text-xs mt-1">First-come, first-served after paid tiers.</p>
+              <ul class="mt-4 space-y-2 text-xs text-browns-white">
+                <li><span class="text-browns-orange font-bold">✓</span> MP3/WAV or link</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Score out of 10 + reaction</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Private live pass</li>
+              </ul>
+            </div>
+            <button type="button" onclick="chooseTier('free')" class="mt-5 w-full py-2.5 rounded-xl bg-browns-elevated hover:bg-browns-border border border-browns-border text-white text-xs font-semibold transition">
+              Select Free
+            </button>
+          </div>
+
+          <div class="bg-browns-card border border-browns-border rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-browns-orange">Boost</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-browns-elevated border border-browns-orange/50 text-browns-orange text-xs font-bold">$5</span>
+              </div>
+              <h3 class="text-lg font-bold mt-2.5">$5 Queue Boost</h3>
+              <p class="text-browns-bronze text-xs mt-1">Moves ahead of all free submissions.</p>
+              <ul class="mt-4 space-y-2 text-xs text-browns-white">
+                <li><span class="text-browns-orange font-bold">✓</span> Ahead of free tracks</li>
+                <li><span class="text-browns-orange font-bold">✓</span> MP3/WAV or link</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Score out of 10 + reaction</li>
+              </ul>
+            </div>
+            <button type="button" onclick="startPaidCheckout('5')" class="mt-5 w-full py-2.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white text-xs font-semibold transition">
+              Pay $5 Tier
+            </button>
+          </div>
+
+          <div class="bg-browns-card border border-browns-orange/80 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-browns-orange">Priority</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-browns-orange text-white text-xs font-bold">$10</span>
+              </div>
+              <h3 class="text-lg font-bold mt-2.5">$10 Priority</h3>
+              <p class="text-browns-bronze text-xs mt-1">Jumps ahead of $5 and free tracks.</p>
+              <ul class="mt-4 space-y-2 text-xs text-browns-white">
+                <li><span class="text-browns-orange font-bold">✓</span> Priority queue placement</li>
+                <li><span class="text-browns-orange font-bold">✓</span> MP3/WAV or link</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Score out of 10 + reaction</li>
+              </ul>
+            </div>
+            <button type="button" onclick="startPaidCheckout('10')" class="mt-5 w-full py-2.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white text-xs font-semibold transition">
+              Pay $10 Tier
+            </button>
+          </div>
+
+          <div class="bg-browns-card border border-browns-bronze/70 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-browns-bronze">Fast Track</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-browns-bronze text-browns-bg text-xs font-bold">$15</span>
+              </div>
+              <h3 class="text-lg font-bold mt-2.5">$15 Fast Track</h3>
+              <p class="text-browns-bronze text-xs mt-1">Sits ahead of $10, $5, and free tracks.</p>
+              <ul class="mt-4 space-y-2 text-xs text-browns-white">
+                <li><span class="text-browns-orange font-bold">✓</span> Fast-track placement</li>
+                <li><span class="text-browns-orange font-bold">✓</span> MP3/WAV or link</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Score out of 10 + notes</li>
+              </ul>
+            </div>
+            <button type="button" onclick="startPaidCheckout('15')" class="mt-5 w-full py-2.5 rounded-xl bg-browns-bronze hover:opacity-90 text-browns-bg text-xs font-bold transition">
+              Pay $15 Tier
+            </button>
+          </div>
+
+          <div class="bg-browns-card border-2 border-browns-orange rounded-2xl p-5 flex flex-col justify-between glow-orange">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-browns-orange">Top Tier</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-browns-orange text-white text-xs font-bold">$20</span>
+              </div>
+              <h3 class="text-lg font-bold mt-2.5">$20 VIP Top</h3>
+              <p class="text-browns-bronze text-xs mt-1">#1 front-of-line priority + detailed notes.</p>
+              <ul class="mt-4 space-y-2 text-xs text-browns-white">
+                <li><span class="text-browns-orange font-bold">✓</span> #1 front of the line</li>
+                <li><span class="text-browns-orange font-bold">✓</span> MP3/WAV or link</li>
+                <li><span class="text-browns-orange font-bold">✓</span> Score + detailed breakdown</li>
+              </ul>
+            </div>
+            <button type="button" onclick="startPaidCheckout('20')" class="mt-5 w-full py-2.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white text-xs font-bold transition">
+              Pay $20 Tier
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBMIT -->
+    <section id="page-submit" class="page-section hidden max-w-xl mx-auto">
+      <div class="bg-browns-card border border-browns-border rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold">Submit Your Track</h1>
+            <p class="text-sm text-browns-bronze mt-1">Select your tier and upload your audio or link</p>
+          </div>
+          <span id="submit-tier-badge" class="px-3 py-1 rounded-full bg-browns-elevated border border-browns-border text-browns-orange text-xs font-bold">FREE TIER</span>
+        </div>
+
+        <div id="paid-return-banner" class="hidden mb-5 p-4 rounded-xl bg-emerald-950/70 border border-emerald-500 text-emerald-200 text-xs leading-relaxed">
+          Stripe checkout complete! Fill in your track details below to lock in your queue position.
+        </div>
+
+        <div id="closed-banner" class="hidden mb-6 p-4 rounded-xl bg-red-950/60 border border-red-700 text-red-200 text-sm">
+          Submissions are currently closed while we wrap up the active queue. Check back soon!
+        </div>
+
+        <div id="submit-error-box" class="hidden mb-5 p-4 rounded-xl bg-red-950/80 border border-red-600 text-red-200 text-xs leading-relaxed"></div>
+
+        <form id="submit-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">Submission Tier *</label>
+            <select id="tierSelect" onchange="onTierSelectChange()"
+              class="w-full px-4 py-3 rounded-xl bg-browns-bg border border-browns-border text-browns-white text-sm focus:outline-none focus:border-browns-orange">
+              <option value="free">Standard Queue — FREE</option>
+              <option value="5">$5 Queue Boost (Stripe Checkout)</option>
+              <option value="10">$10 Priority (Stripe Checkout)</option>
+              <option value="15">$15 Fast Track (Stripe Checkout)</option>
+              <option value="20">$20 VIP Top (Stripe Checkout)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">Artist / Stage Name *</label>
+            <input type="text" id="artistName" required maxlength="80" placeholder="e.g., JAYSLIQUE"
+              class="w-full px-4 py-3 rounded-xl bg-browns-bg border border-browns-border text-browns-white focus:outline-none focus:border-browns-orange" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">Song Title *</label>
+            <input type="text" id="songTitle" required maxlength="100" placeholder="e.g., Standing Tall"
+              class="w-full px-4 py-3 rounded-xl bg-browns-bg border border-browns-border text-browns-white focus:outline-none focus:border-browns-orange" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">Email Address (Private — Never Shown Publicly) *</label>
+            <input type="email" id="artistEmail" required maxlength="120" placeholder="you@example.com"
+              class="w-full px-4 py-3 rounded-xl bg-browns-bg border border-browns-border text-browns-white focus:outline-none focus:border-browns-orange" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-2">How Will You Share Your Song? *</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="mode-file-btn" onclick="setSourceMode('file')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-orange bg-browns-orange text-white transition">
+                Upload MP3 / WAV (Max 50 MB)
+              </button>
+              <button type="button" id="mode-link-btn" onclick="setSourceMode('link')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-border bg-browns-bg text-browns-bronze hover:text-white transition">
+                Streaming Link
+              </button>
+            </div>
+          </div>
+
+          <div id="file-input-group">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">MP3 or WAV File (Up to 50 MB) *</label>
+            <input type="file" id="audioFile" accept=".mp3,.wav,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-browns-bg border border-browns-border text-xs text-browns-bronze file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-browns-orange file:text-white hover:file:bg-browns-orangeHover cursor-pointer" />
+            <p id="file-meta" class="text-[11px] text-browns-muted mt-1.5">Accepted formats: MP3 or WAV • Maximum size: 50 MB</p>
+          </div>
+
+          <div id="link-input-group" class="hidden">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-browns-bronze mb-1.5">Streaming Link (Spotify, Apple Music, SoundCloud, YouTube, Audiomack) *</label>
+            <input type="url" id="songUrl" placeholder="https://open.spotify.com/track/..."
+              class="w-full px-4 py-3 rounded-xl bg-browns-bg border border-browns-border text-browns-white focus:outline-none focus:border-browns-orange" />
+          </div>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-browns-bg border border-browns-border cursor-pointer">
+            <input type="checkbox" id="rightsConfirmed" required class="mt-1 accent-[#FF3C00] w-4 h-4" />
+            <span class="text-xs text-browns-bronze leading-relaxed">
+              I confirm that I own or have permission to submit this song for review and live playback.
+            </span>
+          </label>
+
+          <button type="submit" id="submit-btn"
+            class="w-full py-3.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white font-semibold transition glow-orange">
+            Submit to Live Queue
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- LIVE QUEUE -->
+    <section id="page-queue" class="page-section hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold">Live Queue</h1>
+          <p class="text-sm text-browns-bronze">Sorted automatically by tier ($20 → $15 → $10 → $5 → Free) in real time.</p>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-browns-card border border-browns-border text-xs font-semibold text-browns-bronze">
+          <span class="w-2 h-2 rounded-full bg-browns-orange animate-ping"></span> LIVE SYNC
+        </span>
+      </div>
+
+      <div class="bg-browns-card border-2 border-browns-orange rounded-2xl p-6 glow-orange">
+        <span class="text-xs font-bold uppercase tracking-widest text-browns-orange">Now Reviewing</span>
+        <div id="now-reviewing-box" class="mt-3">
+          <p class="text-browns-muted text-sm">Waiting for next track to start...</p>
+        </div>
+      </div>
+
+      <div class="bg-browns-card border border-browns-border rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">Up Next</h2>
+          <span id="up-next-count" class="text-xs text-browns-bronze">0 tracks waiting</span>
+        </div>
+        <div id="up-next-list" class="space-y-2.5">
+          <p class="text-sm text-browns-muted">Queue is currently empty. Be the first to submit!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY REVIEW -->
+    <section id="page-review" class="page-section hidden max-w-xl mx-auto space-y-5">
+      <div id="review-empty" class="bg-browns-card border border-browns-border rounded-2xl p-6 sm:p-8 text-center space-y-4">
+        <h1 class="text-2xl font-bold">Track Your Review</h1>
+        <p class="text-sm text-browns-bronze">
+          Once you submit a track, your private tracking link loads automatically here so you can check your live queue position and view your score.
+        </p>
+        <button type="button" onclick="navigate('submit')" class="px-5 py-2.5 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white text-sm font-semibold transition">
+          Submit a Song
+        </button>
+      </div>
+
+      <div id="review-card" class="hidden bg-browns-card border border-browns-border rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="rev-tier-label" class="text-xs uppercase tracking-widest text-browns-orange font-bold">Private Artist Pass</span>
+            <h1 id="rev-song" class="text-2xl font-bold mt-1">Song Title</h1>
+            <p id="rev-artist" class="text-browns-bronze text-sm">Artist Name</p>
+          </div>
+          <span id="rev-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-browns-elevated border border-browns-border text-browns-white">
+            Waiting
+          </span>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-browns-bg border border-browns-border space-y-2">
+          <p class="text-xs text-browns-bronze font-medium">Bookmark or copy your private review link:</p>
+          <div class="flex gap-2">
+            <input id="private-share-url" type="text" readonly class="flex-1 px-3 py-2 rounded-lg bg-browns-card border border-browns-border text-xs text-browns-white" />
+            <button type="button" onclick="copyPrivateLink()" id="copy-link-btn" class="px-3.5 py-2 rounded-lg bg-browns-orange text-white text-xs font-semibold hover:bg-browns-orangeHover transition">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div id="rev-position-box" class="p-5 rounded-xl bg-browns-elevated border border-browns-border text-center">
+          <p class="text-xs uppercase tracking-wider text-browns-bronze">Current Queue Position</p>
+          <p id="rev-spot" class="text-4xl font-display font-bold text-browns-orange mt-1">#1</p>
+          <p class="text-xs text-browns-muted mt-1">This page updates automatically when your song goes live.</p>
+        </div>
+
+        <div id="rev-completed-box" class="hidden p-5 rounded-xl bg-browns-bg border-2 border-browns-orange space-y-4">
+          <div class="flex items-center justify-between border-b border-browns-border pb-3">
+            <span class="text-xs uppercase tracking-wider text-browns-bronze font-bold">Official Slique Lounge Score</span>
+            <span id="rev-score" class="text-3xl font-display font-bold text-browns-orange">8.5 / 10</span>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-browns-bronze mb-1">JAYSLIQUE's Reaction</p>
+            <p id="rev-reaction" class="text-sm text-browns-white leading-relaxed"></p>
+          </div>
+          <div id="rev-breakdown-wrap" class="hidden pt-3 border-t border-browns-border">
+            <p class="text-xs uppercase tracking-wider text-browns-bronze mb-1">Detailed Producer Breakdown</p>
+            <p id="rev-breakdown" class="text-sm text-browns-white leading-relaxed whitespace-pre-line"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="page-admin" class="page-section hidden space-y-6">
+      <div id="admin-login-box" class="max-w-md mx-auto bg-browns-card border border-browns-border rounded-2xl p-8 text-center space-y-4">
+        <h1 class="text-2xl font-bold">Producer Admin</h1>
+        <p class="text-sm text-browns-bronze">Sign in with your authorized Google account (<span class="text-browns-white">therealjayslique@gmail.com</span>) to manage the queue and write reviews.</p>
+        <button type="button" onclick="adminSignIn()" class="w-full py-3 rounded-xl bg-browns-orange hover:bg-browns-orangeHover text-white font-semibold transition">
+          Sign In with Google
+        </button>
+        <p id="admin-auth-error" class="text-xs text-red-400 hidden"></p>
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="bg-browns-card border border-browns-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold">Slique Lounge Control Room</h1>
+            <p id="admin-user-email" class="text-xs text-browns-bronze"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="toggle-submissions-btn" onclick="toggleSubmissions()" class="px-4 py-2 rounded-xl text-xs font-bold border transition">
+              Submissions: OPEN
+            </button>
+            <button type="button" onclick="adminSignOut()" class="px-3.5 py-2 rounded-xl bg-browns-elevated border border-browns-border text-xs text-browns-bronze hover:text-white">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-browns-card border border-browns-border rounded-2xl p-6 space-y-4">
+          <h2 class="text-lg font-bold">Manage Queue &amp; Write Reviews</h2>
+          <div id="admin-queue-list" class="space-y-4">
+            <p class="text-sm text-browns-muted">No songs in queue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 border-t border-browns-border bg-browns-card/60 mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-browns-bronze">
+      <div>
+        <span class="font-display font-bold text-browns-white">SLIQUE LOUNGE</span> • Powered by JAYSLIQUE
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://jayslique.org" target="_blank" rel="noopener" class="hover:text-browns-orange transition">JaySlique.org</a>
+        <a href="https://instagram.com/officialjayslique" target="_blank" rel="noopener" class="hover:text-browns-orange transition">Instagram</a>
+        <a href="https://tiktok.com/@jay.slique" target="_blank" rel="noopener" class="hover:text-browns-orange transition">TikTok</a>
+        <a href="https://youtube.com/@JaySlique-Real" target="_blank" rel="noopener" class="hover:text-browns-orange transition">YouTube</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.STRIPE_LINKS = {
+      "5": "https://buy.stripe.com/9B68wQf00dXx7EN7F69EI00",
+      "10": "https://buy.stripe.com/aFa00kg44aLl6AJ8Ja9EI03",
+      "15": "https://buy.stripe.com/7sY14o3hidXxe3bcZq9EI02",
+      "20": "https://buy.stripe.com/8x29AUdVW3iT5wF4sU9EI01"
+    };
+
+    var TIER_LABELS = {
+      "20": "VIP TOP ($20)",
+      "15": "FAST TRACK ($15)",
+      "10": "PRIORITY ($10)",
+      "5": "BOOST ($5)",
+      "free": "FREE TIER"
+    };
+
+    window.navigate = function(page) {
+      var sections = document.querySelectorAll(".page-section");
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].classList.add("hidden");
+      }
+      var target = document.getElementById("page-" + page);
+      if (target) target.classList.remove("hidden");
+
+      var buttons = document.querySelectorAll(".nav-btn");
+      for (var j = 0; j < buttons.length; j++) {
+        var active = buttons[j].getAttribute("data-nav") === page;
+        buttons[j].classList.toggle("bg-browns-orange", active);
+        buttons[j].classList.toggle("text-white", active);
+      }
+      if (page === "review" && typeof window.renderMyReview === "function") {
+        window.renderMyReview();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.startPaidCheckout = function(tier) {
+      var url = window.STRIPE_LINKS[tier];
+      if (!url || url.indexOf("PASTE_") === 0) {
+        alert("Stripe payment link for $" + tier + " is missing.");
+        return;
+      }
+      window.location.href = url;
+    };
+
+    window.chooseTier = function(tier, isPaidReturn) {
+      var select = document.getElementById("tierSelect");
+      if (select) select.value = tier;
+      window.onTierSelectChange(isPaidReturn);
+      window.navigate("submit");
+    };
+
+    window.onTierSelectChange = function(isPaidReturn) {
+      var tier = document.getElementById("tierSelect").value;
+      var badge = document.getElementById("submit-tier-badge");
+      var btn = document.getElementById("submit-btn");
+      var banner = document.getElementById("paid-return-banner");
+      var paidParam = new URLSearchParams(window.location.search).get("paid");
+      var isPaidTier = tier === "5" || tier === "10" || tier === "15" || tier === "20";
+      var verifiedPaid = isPaidReturn === true || paidParam === tier;
+
+      badge.textContent = TIER_LABELS[tier] || "FREE TIER";
+
+      if (verifiedPaid && isPaidTier) {
+        banner.classList.remove("hidden");
+        btn.textContent = "Submit $" + tier + " Tier Track to Queue";
+      } else if (isPaidTier) {
+        banner.classList.add("hidden");
+        btn.textContent = "Continue to $" + tier + " Stripe Checkout";
+      } else {
+        banner.classList.add("hidden");
+        btn.textContent = "Submit to Live Queue";
+      }
+    };
+
+    window.setSourceMode = function(mode) {
+      window._sourceMode = mode;
+      var fileBtn = document.getElementById("mode-file-btn");
+      var linkBtn = document.getElementById("mode-link-btn");
+      var fileGroup = document.getElementById("file-input-group");
+      var linkGroup = document.getElementById("link-input-group");
+      var fileInput = document.getElementById("audioFile");
+      var linkInput = document.getElementById("songUrl");
+
+      if (mode === "file") {
+        fileBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-orange bg-browns-orange text-white transition";
+        linkBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-border bg-browns-bg text-browns-bronze hover:text-white transition";
+        fileGroup.classList.remove("hidden");
+        linkGroup.classList.add("hidden");
+        fileInput.required = true;
+        linkInput.required = false;
+        linkInput.value = "";
+      } else {
+        linkBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-orange bg-browns-orange text-white transition";
+        fileBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-browns-border bg-browns-bg text-browns-bronze hover:text-white transition";
+        linkGroup.classList.remove("hidden");
+        fileGroup.classList.add("hidden");
+        linkInput.required = true;
+        fileInput.required = false;
+        fileInput.value = "";
+        document.getElementById("file-meta").textContent = "Accepted formats: MP3 or WAV • Maximum size: 50 MB";
+      }
+    };
+
+    window._sourceMode = "file";
+    document.addEventListener("DOMContentLoaded", function() {
+      var params = new URLSearchParams(window.location.search);
+      var paidTier = params.get("paid");
+      if (paidTier === "5" || paidTier === "10" || paidTier === "15" || paidTier === "20") {
+        window.chooseTier(paidTier, true);
+      } else if (params.get("review")) {
+        window.navigate("review");
+      } else {
+        window.navigate("home");
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAySC_x__VzxaBJpFQmjarS-zcBNV3SJBA",
+      authDomain: "sliquelounge.firebaseapp.com",
+      projectId: "sliquelounge",
+      storageBucket: "sliquelounge.firebasestorage.app",
+      messagingSenderId: "163009641602",
+      appId: "1:163009641602:web:b8469e80acb211b0e3089b",
+      measurementId: "G-GL19WBEZ00"
+    };
+
+    const CLOUDINARY_CLOUD_NAME = "kd2dhkei";
+    const CLOUDINARY_UPLOAD_PRESET = "slique audio";
+    const ADMIN_EMAIL = "therealjayslique@gmail.com";
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let queueItems = [];
+    let privateDetails = {};
+    let submissionsOpen = true;
+    let isAdminUser = false;
+    let activeReviewId = new URLSearchParams(window.location.search).get("review") || localStorage.getItem("slique_my_review_id") || "";
+
+    document.getElementById("audioFile").required = true;
+    document.getElementById("audioFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      const meta = document.getElementById("file-meta");
+      if (!f) {
+        meta.textContent = "Accepted formats: MP3 or WAV • Maximum size: 50 MB";
+        return;
+      }
+      const mb = (f.size / (1024 * 1024)).toFixed(2);
+      if (f.size > MAX_FILE_BYTES) {
+        meta.className = "text-[11px] text-red-400 mt-1.5 font-semibold";
+        meta.textContent = `File is ${mb} MB — exceeds the 50 MB limit.`;
+      } else {
+        meta.className = "text-[11px] text-emerald-400 mt-1.5";
+        meta.textContent = `Selected: ${f.name} (${mb} MB)`;
+      }
+    });
+
+    onSnapshot(doc(db, "settings", "general"), (snap) => {
+      submissionsOpen = snap.exists() ? snap.data().submissionsOpen !== false : true;
+      const dot = document.getElementById("status-dot");
+      const text = document.getElementById("status-text");
+      const closedBanner = document.getElementById("closed-banner");
+      const submitBtn = document.getElementById("submit-btn");
+      const toggleBtn = document.getElementById("toggle-submissions-btn");
+
+      if (submissionsOpen) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        text.textContent = "Submissions Open";
+        closedBanner.classList.add("hidden");
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        if (toggleBtn) {
+          toggleBtn.textContent = "Submissions: OPEN (Click to Close)";
+          toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/50 text-emerald-300 transition";
+        }
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-500";
+        text.textContent = "Submissions Closed";
+        closedBanner.classList.remove("hidden");
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-50", "cursor-not-allowed");
+        if (toggleBtn) {
+          toggleBtn.textContent = "Submissions: CLOSED (Click to Open)";
+          toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-bold border border-red-500/40 bg-red-950/50 text-red-300 transition";
+        }
+      }
+    });
+
+    const qRef = query(collection(db, "queue"), orderBy("order", "asc"));
+    onSnapshot(qRef, (snapshot) => {
+      queueItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPublicQueue();
+      window.renderMyReview();
+      if (isAdminUser) renderAdminQueue();
+    });
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function tierBadgeHtml(tier) {
+      if (tier === "20") return `<span class="px-2.5 py-1 rounded-md bg-browns-orange text-white text-[11px] font-bold">VIP $20</span>`;
+      if (tier === "15") return `<span class="px-2.5 py-1 rounded-md bg-browns-bronze text-browns-bg text-[11px] font-bold">$15 FAST</span>`;
+      if (tier === "10") return `<span class="px-2.5 py-1 rounded-md bg-browns-orange/80 text-white text-[11px] font-bold">$10 PRIORITY</span>`;
+      if (tier === "5") return `<span class="px-2.5 py-1 rounded-md bg-browns-elevated border border-browns-orange/60 text-browns-orange text-[11px] font-bold">$5 BOOST</span>`;
+      return `<span class="px-2.5 py-1 rounded-md bg-browns-elevated border border-browns-border text-[11px] font-semibold text-browns-bronze">FREE</span>`;
+    }
+
+    function showSubmitError(msg) {
+      const box = document.getElementById("submit-error-box");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function renderPublicQueue() {
+      const nowPlaying = queueItems.find(item => item.status === "now_reviewing");
+      const waiting = queueItems.filter(item => item.status === "waiting");
+
+      document.getElementById("nav-queue-count").textContent = waiting.length + (nowPlaying ? 1 : 0);
+      document.getElementById("up-next-count").textContent = `${waiting.length} track${waiting.length === 1 ? "" : "s"} waiting`;
+
+      const nowBox = document.getElementById("now-reviewing-box");
+      if (nowPlaying) {
+        nowBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-browns-white">${escapeHtml(nowPlaying.songTitle)}</h2>
+              <p class="text-browns-bronze font-medium">${escapeHtml(nowPlaying.artistName)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${tierBadgeHtml(nowPlaying.tier)}
+              <span class="px-3 py-1 rounded-full bg-browns-orange text-white text-xs font-bold uppercase">On Deck</span>
+            </div>
+          </div>`;
+      } else {
+        nowBox.innerHTML = `<p class="text-browns-muted text-sm">Waiting for next track to start...</p>`;
+      }
+
+      const upNextList = document.getElementById("up-next-list");
+      if (waiting.length === 0) {
+        upNextList.innerHTML = `<p class="text-sm text-browns-muted">Queue is currently empty. Be the first to submit!</p>`;
+      } else {
+        upNextList.innerHTML = waiting.map((item, idx) => `
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-browns-bg border ${item.tier === '20' ? 'border-browns-orange' : item.tier === '15' || item.tier === '10' ? 'border-browns-bronze/70' : 'border-browns-border'}">
+            <div class="flex items-center gap-3.5">
+              <span class="w-7 h-7 rounded-lg bg-browns-elevated text-browns-orange font-display font-bold text-xs flex items-center justify-center border border-browns-border">
+                #${idx + 1}
+              </span>
+              <div>
+                <p class="font-semibold text-browns-white text-sm">${escapeHtml(item.songTitle)}</p>
+                <p class="text-xs text-browns-bronze">${escapeHtml(item.artistName)}</p>
+              </div>
+            </div>
+            ${tierBadgeHtml(item.tier)}
+          </div>
+        `).join("");
+      }
+    }
+
+    async function uploadToCloudinary(file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data.error?.message || "Cloudinary rejected the upload. Check that your upload preset is set to Unsigned.");
+      }
+      return data.secure_url;
+    }
+
+    function computeQueueOrder(tier) {
+      const now = Date.now();
+      if (tier === "20") return now - 400000000000;
+      if (tier === "15") return now - 300000000000;
+      if (tier === "10") return now - 200000000000;
+      if (tier === "5") return now - 100000000000;
+      return now;
+    }
+
+    document.getElementById("submit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showSubmitError("");
+      if (!submissionsOpen) return;
+
+      const tier = document.getElementById("tierSelect").value;
+      const paidParam = new URLSearchParams(window.location.search).get("paid");
+      const isPaidTier = tier === "5" || tier === "10" || tier === "15" || tier === "20";
+
+      if (isPaidTier && paidParam !== tier) {
+        const stripeUrl = window.STRIPE_LINKS[tier];
+        if (stripeUrl && !stripeUrl.startsWith("PASTE_")) {
+          window.location.href = stripeUrl;
+          return;
+        }
+      }
+
+      const btn = document.getElementById("submit-btn");
+      const mode = window._sourceMode || "file";
+      const artistName = document.getElementById("artistName").value.trim();
+      const songTitle = document.getElementById("songTitle").value.trim();
+      const email = document.getElementById("artistEmail").value.trim();
+      const rightsConfirmed = document.getElementById("rightsConfirmed").checked;
+      let songUrl = "";
+      let audioUrl = "";
+      let audioFileName = "";
+
+      if (mode === "file") {
+        const file = document.getElementById("audioFile").files[0];
+        if (!file) {
+          showSubmitError("Please select an MP3 or WAV file.");
+          return;
+        }
+        const lowerName = file.name.toLowerCase();
+        const isAudioExt = lowerName.endsWith(".mp3") || lowerName.endsWith(".wav");
+        const isAudioMime = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave"].includes(file.type);
+        if (!isAudioExt && !isAudioMime) {
+          showSubmitError("Only MP3 or WAV audio files are accepted.");
+          return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          showSubmitError("File size must be 50 MB or smaller.");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Uploading Audio...";
+
+        try {
+          audioUrl = await uploadToCloudinary(file);
+          audioFileName = file.name;
+        } catch (err) {
+          showSubmitError("Audio Upload Error: " + err.message);
+          btn.disabled = false;
+          window.onTierSelectChange(paidParam === tier);
+          return;
+        }
+      } else {
+        songUrl = document.getElementById("songUrl").value.trim();
+        if (!songUrl) {
+          showSubmitError("Please enter a streaming link.");
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Adding to Queue...";
+
+      try {
+        const queueDoc = await addDoc(collection(db, "queue"), {
+          artistName,
+          songTitle,
+          tier,
+          status: "waiting",
+          order: computeQueueOrder(tier),
+          createdAt: serverTimestamp(),
+          score: null,
+          reaction: "",
+          breakdown: ""
+        });
+
+        await setDoc(doc(db, "private_submissions", queueDoc.id), {
+          artistName,
+          songTitle,
+          email,
+          tier,
+          submissionType: mode,
+          songUrl,
+          audioUrl,
+          audioFileName,
+          rightsConfirmed,
+          createdAt: serverTimestamp()
+        });
+
+        activeReviewId = queueDoc.id;
+        localStorage.setItem("slique_my_review_id", activeReviewId);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("paid");
+        url.searchParams.set("review", activeReviewId);
+        window.history.replaceState({}, "", url);
+
+        document.getElementById("submit-form").reset();
+        document.getElementById("file-meta").textContent = "Accepted formats: MP3 or WAV • Maximum size: 50 MB";
+        window.navigate("review");
+      } catch (err) {
+        showSubmitError("Database Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        window.onTierSelectChange(false);
+      }
+    });
+
+    window.renderMyReview = function() {
+      const emptyEl = document.getElementById("review-empty");
+      const cardEl = document.getElementById("review-card");
+      if (!activeReviewId) {
+        emptyEl.classList.remove("hidden");
+        cardEl.classList.add("hidden");
+        return;
+      }
+
+      const item = queueItems.find(i => i.id === activeReviewId);
+      if (!item) return;
+
+      emptyEl.classList.add("hidden");
+      cardEl.classList.remove("hidden");
+
+      document.getElementById("rev-tier-label").textContent = TIER_LABELS[item.tier] || "PRIVATE ARTIST PASS";
+      document.getElementById("rev-song").textContent = item.songTitle;
+      document.getElementById("rev-artist").textContent = item.artistName;
+
+      const shareUrl = `${window.location.origin}${window.location.pathname}?review=${item.id}`;
+      document.getElementById("private-share-url").value = shareUrl;
+
+      const badge = document.getElementById("rev-status-badge");
+      const posBox = document.getElementById("rev-position-box");
+      const doneBox = document.getElementById("rev-completed-box");
+
+      if (item.status === "done") {
+        badge.textContent = "Reviewed ✓";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-600 text-emerald-300";
+        posBox.classList.add("hidden");
+        doneBox.classList.remove("hidden");
+        document.getElementById("rev-score").textContent = `${item.score ?? "-"}/10`;
+        document.getElementById("rev-reaction").textContent = item.reaction || "Reviewed live on stream!";
+        const bdWrap = document.getElementById("rev-breakdown-wrap");
+        if (item.breakdown) {
+          bdWrap.classList.remove("hidden");
+          document.getElementById("rev-breakdown").textContent = item.breakdown;
+        } else {
+          bdWrap.classList.add("hidden");
+        }
+      } else if (item.status === "now_reviewing") {
+        badge.textContent = "NOW REVIEWING";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-browns-orange text-white animate-pulse";
+        posBox.classList.remove("hidden");
+        doneBox.classList.add("hidden");
+        document.getElementById("rev-spot").textContent = "LIVE NOW";
+      } else {
+        const waiting = queueItems.filter(i => i.status === "waiting");
+        const idx = waiting.findIndex(i => i.id === item.id);
+        badge.textContent = "In Queue";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-browns-elevated border border-browns-border text-browns-white";
+        posBox.classList.remove("hidden");
+        doneBox.classList.add("hidden");
+        document.getElementById("rev-spot").textContent = idx >= 0 ? `#${idx + 1}` : "Queued";
+      }
+    };
+
+    window.copyPrivateLink = function() {
+      const input = document.getElementById("private-share-url");
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      const btn = document.getElementById("copy-link-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy", 2000);
+    };
+
+    let unsubPrivate = null;
+
+    onAuthStateChanged(auth, (user) => {
+      const loginBox = document.getElementById("admin-login-box");
+      const dash = document.getElementById("admin-dashboard");
+      const errEl = document.getElementById("admin-auth-error");
+
+      if (user && user.email === ADMIN_EMAIL) {
+        isAdminUser = true;
+        loginBox.classList.add("hidden");
+        dash.classList.remove("hidden");
+        document.getElementById("admin-user-email").textContent = `Signed in as ${user.email}`;
+
+        unsubPrivate = onSnapshot(collection(db, "private_submissions"), (snap) => {
+          privateDetails = {};
+          snap.docs.forEach(d => { privateDetails[d.id] = d.data(); });
+          renderAdminQueue();
+        });
+      } else {
+        isAdminUser = false;
+        loginBox.classList.remove("hidden");
+        dash.classList.add("hidden");
+        if (unsubPrivate) { unsubPrivate(); unsubPrivate = null; }
+        if (user) {
+          errEl.textContent = `Access denied for ${user.email}. Sign in with ${ADMIN_EMAIL}.`;
+          errEl.classList.remove("hidden");
+          signOut(auth);
+        }
+      }
+    });
+
+    window.adminSignIn = async function() {
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const errEl = document.getElementById("admin-auth-error");
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    window.adminSignOut = () => signOut(auth);
+
+    window.toggleSubmissions = async function() {
+      await setDoc(doc(db, "settings", "general"), { submissionsOpen: !submissionsOpen }, { merge: true });
+    };
+
+    function renderAdminQueue() {
+      const container = document.getElementById("admin-queue-list");
+      const activeItems = queueItems.filter(i => i.status !== "done");
+      const doneItems = queueItems.filter(i => i.status === "done");
+      const ordered = [...activeItems, ...doneItems];
+
+      if (ordered.length === 0) {
+        container.innerHTML = `<p class="text-sm text-browns-muted">No submissions yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = ordered.map((item, index) => {
+        const priv = privateDetails[item.id] || {};
+        const isNow = item.status === "now_reviewing";
+        const isDone = item.status === "done";
+        const isPaid = item.tier === "5" || item.tier === "10" || item.tier === "15" || item.tier === "20";
+        return `
+          <div class="p-4 rounded-xl bg-browns-bg border ${isNow ? 'border-browns-orange' : item.tier === '20' ? 'border-browns-bronze' : 'border-browns-border'} space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-browns-white">${escapeHtml(item.songTitle)}</span>
+                  ${tierBadgeHtml(item.tier)}
+                  <span class="text-xs px-2 py-0.5 rounded bg-browns-elevated text-browns-bronze uppercase">${escapeHtml(item.status.replace('_', ' '))}</span>
+                  ${priv.submissionType === "file" ? `<span class="text-[11px] px-2 py-0.5 rounded bg-browns-orange/20 text-browns-orange font-semibold">MP3/WAV</span>` : `<span class="text-[11px] px-2 py-0.5 rounded bg-browns-elevated text-browns-bronze">LINK</span>`}
+                </div>
+                <p class="text-xs text-browns-bronze mt-0.5">Artist: <strong class="text-browns-white">${escapeHtml(item.artistName)}</strong> • Email: ${escapeHtml(priv.email || 'Loading...')}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                ${priv.songUrl ? `<a href="${escapeHtml(priv.songUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-browns-orange text-white font-semibold hover:bg-browns-orangeHover">Open Track ↗</a>` : ''}
+                ${!isNow && !isDone ? `<button type="button" onclick="setSongStatus('${item.id}', 'now_reviewing')" class="px-2.5 py-1.5 rounded-lg bg-browns-elevated border border-browns-border hover:border-browns-orange text-white">Now Reviewing</button>` : ''}
+                ${index > 0 && !isDone ? `<button type="button" onclick="moveSong('${item.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-browns-elevated border border-browns-border text-browns-bronze" title="Move Up">↑</button>` : ''}
+                ${index < activeItems.length - 1 && !isDone ? `<button type="button" onclick="moveSong('${item.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-browns-elevated border border-browns-border text-browns-bronze" title="Move Down">↓</button>` : ''}
+                <button type="button" onclick="removeSong('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/60 border border-red-800/50 text-red-300 hover:bg-red-900/60">Remove</button>
+              </div>
+            </div>
+
+            ${priv.submissionType === "file" && priv.audioUrl ? `
+              <div class="p-3 rounded-lg bg-browns-card border border-browns-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs text-browns-bronze truncate">File: <strong class="text-browns-white">${escapeHtml(priv.audioFileName || 'Audio Track')}</strong></span>
+                <audio controls preload="none" src="${escapeHtml(priv.audioUrl)}" class="h-8 max-w-full"></audio>
+              </div>
+            ` : ''}
+
+            <div class="pt-3 border-t border-browns-border space-y-2.5">
+              <div class="grid sm:grid-cols-4 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[11px] text-browns-bronze mb-1">Score (0 - 10)</label>
+                  <input type="number" step="0.5" min="0" max="10" id="score-${item.id}" value="${item.score ?? ''}" placeholder="8.5"
+                    class="w-full px-3 py-2 rounded-lg bg-browns-card border border-browns-border text-sm text-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] text-browns-bronze mb-1">Quick Reaction / Notes</label>
+                  <input type="text" id="reaction-${item.id}" value="${escapeHtml(item.reaction || '')}" placeholder="Beat slaps, vocal mix sits clean..."
+                    class="w-full px-3 py-2 rounded-lg bg-browns-card border border-browns-border text-sm text-white" />
+                </div>
+                <button type="button" onclick="saveReview('${item.id}')" class="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                  Save &amp; Mark Done
+                </button>
+              </div>
+              ${isPaid ? `
+                <div>
+                  <label class="block text-[11px] text-browns-bronze mb-1">Detailed Notes / Mix &amp; Vocal Feedback</label>
+                  <textarea id="breakdown-${item.id}" rows="2" placeholder="Low end hits nicely, bring lead vocal up 1.5 dB on the hook..."
+                    class="w-full px-3 py-2 rounded-lg bg-browns-card border border-browns-border text-xs text-white">${escapeHtml(item.breakdown || '')}</textarea>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.setSongStatus = async function(id, status) {
+      if (status === "now_reviewing") {
+        for (const item of queueItems) {
+          if (item.status === "now_reviewing" && item.id !== id) {
+            await updateDoc(doc(db, "queue", item.id), { status: "waiting" });
+          }
+        }
+      }
+      await updateDoc(doc(db, "queue", id), { status });
+    };
+
+    window.moveSong = async function(id, dir) {
+      const active = queueItems.filter(i => i.status !== "done");
+      const idx = active.findIndex(i => i.id === id);
+      const swapIdx = idx + dir;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= active.length) return;
+      const a = active[idx];
+      const b = active[swapIdx];
+      await updateDoc(doc(db, "queue", a.id), { order: b.order });
+      await updateDoc(doc(db, "queue", b.id), { order: a.order });
+    };
+
+    window.saveReview = async function(id) {
+      const scoreVal = parseFloat(document.getElementById(`score-${id}`).value);
+      const reactionVal = document.getElementById(`reaction-${id}`).value.trim();
+      const bdEl = document.getElementById(`breakdown-${id}`);
+      const breakdownVal = bdEl ? bdEl.value.trim() : "";
+      await updateDoc(doc(db, "queue", id), {
+        status: "done",
+        score: isNaN(scoreVal) ? null : scoreVal,
+        reaction: reactionVal,
+        breakdown: breakdownVal
+      });
+    };
+
+    window.removeSong = async function(id) {
+      if (!confirm("Remove this track from the queue?")) return;
+      await deleteDoc(doc(db, "queue", id));
+      await deleteDoc(doc(db, "private_submissions", id));
+    };
+  </script>
+</body>
+</html>
